@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card bg-primary text-white mb-4">
+            <div class="card-body">
+                <h2><i class="fas fa-tachometer-alt"></i> Dashboard Administrator</h2>
+                <p class="mb-0">Selamat datang di panel kontrol Admin. Silakan kelola data master di bawah ini.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4 shadow-sm h-100 border-primary">
+            <div class="card-body text-center">
+                <h5 class="card-title text-primary">
+                    <i class="fas fa-users fa-2x mb-3"></i><br>
+                    Kelola Akun User
+                </h5>
+                <p class="card-text text-muted">Tambah/Edit akun untuk GM, HRD, dan Pimpinan.</p>
+                <a href="{{ url_for('admin.kelola_user') }}" class="btn btn-primary w-50">Buka Menu</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4 shadow-sm h-100 border-success">
+            <div class="card-body text-center">
+                <h5 class="card-title text-success">
+                    <i class="fas fa-id-card fa-2x mb-3"></i><br>
+                    Kelola Data Karyawan
+                </h5>
+                <p class="card-text text-muted">Input data kandidat yang akan dinilai.</p>
+                <a href="{{ url_for('admin.kelola_karyawan') }}" class="btn btn-success w-50">Buka Menu</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4 shadow-sm h-100 border-warning">
+            <div class="card-body text-center">
+                <h5 class="card-title text-warning">
+                    <i class="fas fa-list-check fa-2x mb-3"></i><br>
+                    Kelola Kriteria & Sub
+                </h5>
+                <p class="card-text text-muted">Atur aspek penilaian, sub-kriteria, dan nilai standar.</p>
+                <a href="{{ url_for('admin.kelola_kriteria') }}" class="btn btn-warning text-dark w-50">Buka Menu</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4 shadow-sm h-100 border-info">
+            <div class="card-body text-center">
+                <h5 class="card-title text-info">
+                    <i class="fas fa-balance-scale fa-2x mb-3"></i><br>
+                    Setting Bobot GAP
+                </h5>
+                <p class="card-text text-muted">Atur tabel konversi selisih GAP ke bobot nilai.</p>
+                <a href="{{ url_for('admin.kelola_bobot_gap') }}" class="btn btn-info text-white w-50">Buka Menu</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

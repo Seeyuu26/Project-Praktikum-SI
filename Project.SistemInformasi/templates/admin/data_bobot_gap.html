@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">Tambah Bobot GAP</div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-2">
+                        <label>Selisih GAP (Bisa Minus)</label>
+                        <input type="number" name="selisih" class="form-control" placeholder="Cth: -1" required>
+                    </div>
+                    <div class="mb-2">
+                        <label>Bobot Nilai</label>
+                        <input type="number" step="0.1" name="bobot" class="form-control" placeholder="Cth: 5.5" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Keterangan</label>
+                        <input type="text" name="keterangan" class="form-control" placeholder="Cth: Kurang 1 tingkat">
+                    </div>
+                    <button type="submit" class="btn btn-info w-100 text-white">Simpan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Tabel Konversi GAP</div>
+            <div class="card-body">
+                <table class="table table-bordered table-hover text-center">
+                    <thead>
+                        <tr>
+                            <th>Selisih GAP</th>
+                            <th>Bobot Nilai</th>
+                            <th>Keterangan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for g in gaps %}
+                        <tr>
+                            <td>{{ g.selisih }}</td>
+                            <td><b>{{ g.bobot_nilai }}</b></td>
+                            <td class="text-start">{{ g.keterangan }}</td>
+                            <td>
+                                <a href="{{ url_for('admin.hapus_bobot_gap', id_gap=g.id_gap) }}" 
+                                   class="btn btn-danger btn-sm" onclick="return confirm('Hapus?')">Hapus</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

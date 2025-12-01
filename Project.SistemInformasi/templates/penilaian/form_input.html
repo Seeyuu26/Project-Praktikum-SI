@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        Formulir Penilaian: <b>{{ karyawan.nama_karyawan }}</b>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="alert alert-warning small">
+                Panduan Nilai: <br>
+                1 = Sangat Kurang | 2 = Kurang | 3 = Cukup | 4 = Baik | 5 = Sangat Baik
+            </div>
+
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Aspek</th>
+                        <th>Sub Kriteria</th>
+                        <th>Nilai (1-5)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in sub_kriteria %}
+                    <tr>
+                        <td><small class="text-muted">{{ item.nama_kriteria }}</small></td>
+                        <td>
+                            <b>{{ item.nama_sub }}</b> <br>
+                            <small class="text-muted">{{ item.kode_sub }}</small>
+                        </td>
+                        <td width="150">
+                            <input type="number" 
+                                name="nilai_{{ item.id_sub }}" 
+                                class="form-control" 
+                                min="1" max="5" 
+                                required
+                                value="{{ nilai_lama.get(item.id_sub, '') }}">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-success">Simpan Penilaian</button>
+                <a href="{{ url_for('penilaian.list_kandidat') }}" class="btn btn-secondary">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

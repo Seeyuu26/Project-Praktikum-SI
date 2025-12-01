@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">Data Kriteria Utama</div>
+            <div class="card-body">
+                <table class="table table-sm table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Kode</th>
+                            <th>Nama Kriteria</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for k in kriteria %}
+                        <tr>
+                            <td>{{ k.kode_kriteria }}</td>
+                            <td>{{ k.nama_kriteria }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">Tambah Sub Kriteria</div>
+            <div class="card-body">
+                <form action="{{ url_for('admin.tambah_sub_kriteria') }}" method="POST">
+                    <div class="mb-2">
+                        <label>Induk Kriteria</label>
+                        <select name="id_kriteria" class="form-select" required>
+                            {% for k in kriteria %}
+                            <option value="{{ k.id_kriteria }}">{{ k.nama_kriteria }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label>Kode Sub</label>
+                        <input type="text" name="kode" class="form-control" placeholder="Cth: SK25" required>
+                    </div>
+                    <div class="mb-2">
+                        <label>Nama Sub Kriteria</label>
+                        <input type="text" name="nama" class="form-control" required>
+                    </div>
+                    <div class="row">
+                        <div class="col mb-2">
+                            <label>Target (1-5)</label>
+                            <input type="number" name="target" class="form-control" min="1" max="5" required>
+                        </div>
+                        <div class="col mb-2">
+                            <label>Tipe</label>
+                            <select name="tipe" class="form-select">
+                                <option value="CF">Core (CF)</option>
+                                <option value="SF">Secondary (SF)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Simpan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Daftar Sub Kriteria & Target Nilai</div>
+            <div class="card-body">
+                <table class="table table-striped table-bordered text-center">
+                    <thead>
+                        <tr>
+                            <th>Kode</th>
+                            <th>Nama Sub</th>
+                            <th>Target</th>
+                            <th>Tipe</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sub in sub_kriteria %}
+                        <tr>
+                            <td>{{ sub.kode_sub }}</td>
+                            <td class="text-start">{{ sub.nama_sub }} <br><small class="text-muted">{{ sub.nama_kriteria }}</small></td>
+                            <td>{{ sub.nilai_standar }}</td>
+                            <td><span class="badge {{ 'bg-warning text-dark' if sub.tipe_factor == 'CF' else 'bg-info' }}">{{ sub.tipe_factor }}</span></td>
+                            <td>
+                                <a href="{{ url_for('admin.hapus_sub_kriteria', id_sub=sub.id_sub) }}" 
+                                   class="btn btn-danger btn-sm" onclick="return confirm('Hapus?')">Hapus</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

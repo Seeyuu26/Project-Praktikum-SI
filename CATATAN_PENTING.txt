@@ -1,0 +1,69 @@
+======================================================================
+   DOKUMENTASI & PANDUAN INSTALASI 
+   APLIKASI GDSS PROMOSI JABATAN (METODE GAP PROFILE MATCHING)
+======================================================================
+
+1. PERSIAPAN DATABASE
+----------------------------------------------------------------------
+Sebelum menjalankan aplikasi, pastikan database sudah terpasang:
+   a. Buat database baru di MySQL (phpMyAdmin) dengan nama: db_gdss_promosi
+   b. Import file SQL yang disertakan (misal: db_gdss_promosi.sql) ke dalam database tersebut.
+   c. Pastikan konfigurasi di file 'config.py' sudah sesuai dengan settingan MySQL Anda:
+      - DB_USER: root (biasanya)
+      - DB_PASSWORD: (kosongkan jika tidak ada)
+      - DB_HOST: localhost
+
+2. CARA MENJALANKAN APLIKASI
+----------------------------------------------------------------------
+   a. Pastikan Python dan library yang dibutuhkan sudah terinstal:
+      pip install Flask mysql-connector-python
+   b. Buka terminal/cmd di folder project.
+   c. Jalankan perintah: python app.py
+   d. Browser akan otomatis terbuka di alamat: http://127.0.0.1:5000
+
+3. DATA AKUN LOGIN (Default Password: 12345)
+----------------------------------------------------------------------
+Gunakan akun berikut untuk simulasi peran yang berbeda:
+
+   [A] ADMINISTRATOR (Pengelola Data Master)
+       Username: admin
+       
+   [B] TIM PENILAI (Input Nilai Karyawan)
+       Username: gm    (General Manager)
+       Username: hrd1  (HRD 1)
+       Username: hrd2  (HRD 2)
+
+   [C] PIMPINAN (Melihat Laporan & Ranking)
+       Username: pimpinan
+
+4. RINGKASAN ALUR KERJA APLIKASI
+----------------------------------------------------------------------
+   1. Admin: 
+      Login -> Input Data User, Data Karyawan, Kriteria, dan Bobot GAP.
+   
+   2. Tim Penilai (GM, HRD1, HRD2): 
+      Login -> Pilih Menu 'Input Penilaian' -> Isi nilai (skala 1-5) untuk setiap karyawan.
+      *Semua 3 penilai WAJIB menilai karyawan yang sama agar kalkulasi GDSS valid.
+
+   3. Sistem (Backend):
+      Melakukan perhitungan otomatis dengan metode GAP Profile Matching:
+      - Hitung GAP (Nilai Input - Nilai Standar)
+      - Konversi GAP ke Bobot Nilai (sesuai tabel Bobot)
+      - Pisahkan Core Factor (CF) dan Secondary Factor (SF)
+      - Hitung Total Nilai Per Aspek (60% CF + 40% SF)
+      - Hitung Rata-rata GDSS (Gabungan nilai GM, HRD1, HRD2)
+
+   4. Pimpinan:
+      Login -> Pilih Menu 'Hasil Ranking' -> Melihat tabel rekomendasi akhir.
+
+5. STRUKTUR FILE PENTING
+----------------------------------------------------------------------
+   - app.py             : File utama untuk menjalankan server Flask.
+   - algo_gdss.py       : Berisi rumus matematika perhitungan GAP & Profile Matching.
+   - config.py          : Pengaturan koneksi database.
+   - routes_*.py        : Mengatur logika halaman (Login, Admin, Penilaian, Laporan).
+   - templates/         : Folder berisi file tampilan (HTML).
+
+======================================================================
+   Project UAS Sistem Informasi - Kelompok [Masukkan Nama Kelompok]
+======================================================================

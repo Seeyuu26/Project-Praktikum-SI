@@ -1,0 +1,122 @@
+CREATE DATABASE db_gdss_promosi;
+USE db_gdss_promosi;
+
+-- 1. Tabel Users (Menampung akun Admin, Penilai, Pimpinan, Karyawan)
+CREATE TABLE users (
+    id_user INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    PASSWORD VARCHAR(255) NOT NULL, -- Password sebaiknya di-hash (MD5/Bcrypt)
+    nama_lengkap VARCHAR(100) NOT NULL,
+    ROLE ENUM('Admin', 'General Manager', 'HRD 1', 'HRD 2', 'Pimpinan', 'Karyawan') NOT NULL
+);
+
+-- 2. Tabel Karyawan (Data kandidat yang akan dinilai)
+CREATE TABLE karyawan (
+    id_karyawan INT AUTO_INCREMENT PRIMARY KEY,
+    id_user INT NULL, -- Relasi ke tabel users jika karyawan punya akun login
+    nik VARCHAR(20) NOT NULL UNIQUE,
+    nama_karyawan VARCHAR(100) NOT NULL,
+    jabatan_sekarang VARCHAR(50),
+    tanggal_masuk DATE,
+    FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE SET NULL
+);
+
+-- 3. Tabel Kriteria (Aspek Utama: Sikap Kerja & Intelektual)
+CREATE TABLE kriteria (
+    id_kriteria INT AUTO_INCREMENT PRIMARY KEY,
+    kode_kriteria VARCHAR(5) NOT NULL, -- Contoh: K1, K2
+    nama_kriteria VARCHAR(100) NOT NULL,
+    persentase FLOAT DEFAULT 0 -- Jika nanti butuh bobot per aspek (misal 50:50)
+);
+
+-- 4. Tabel Sub Kriteria (Detail aspek, Nilai Target, dan Tipe Factor)
+CREATE TABLE sub_kriteria (
+    id_sub INT AUTO_INCREMENT PRIMARY KEY,
+    id_kriteria INT NOT NULL,
+    kode_sub VARCHAR(5) NOT NULL, -- Contoh: SK11, SK12
+    nama_sub VARCHAR(100) NOT NULL, -- Contoh: Disiplin, Loyalitas
+    nilai_standar INT NOT NULL, -- Target Nilai (1-5)
+    tipe_factor ENUM('CF', 'SF') NOT NULL, -- Core Factor / Secondary Factor
+    FOREIGN KEY (id_kriteria) REFERENCES kriteria(id_kriteria) ON DELETE CASCADE
+);
+
+-- 5. Tabel Bobot GAP (Tabel Referensi Konversi Selisih)
+CREATE TABLE bobot_gap (
+    id_gap INT AUTO_INCREMENT PRIMARY KEY,
+    selisih INT NOT NULL, -- Bisa negatif (-1, -2, dst)
+    bobot_nilai FLOAT NOT NULL, -- Nilai konversi (misal 5.5, 6)
+    keterangan VARCHAR(100)
+);
+
+-- 6. Tabel Penilaian (Menyimpan input nilai mentah 1-5 dari penilai)
+CREATE TABLE penilaian (
+    id_nilai INT AUTO_INCREMENT PRIMARY KEY,
+    id_karyawan INT NOT NULL,
+    id_penilai INT NOT NULL, -- User ID dari GM/HRD
+    id_sub_kriteria INT NOT NULL,
+    nilai_input INT NOT NULL, -- Nilai 1-5 yang diinput user
+    FOREIGN KEY (id_karyawan) REFERENCES karyawan(id_karyawan) ON DELETE CASCADE,
+    FOREIGN KEY (id_penilai) REFERENCES users(id_user) ON DELETE CASCADE,
+    FOREIGN KEY (id_sub_kriteria) REFERENCES sub_kriteria(id_sub) ON DELETE CASCADE
+);
+
+-- 7. Tabel Hasil Akhir (Untuk menyimpan ranking final)
+CREATE TABLE hasil_akhir (
+    id_hasil INT AUTO_INCREMENT PRIMARY KEY,
+    id_karyawan INT NOT NULL,
+    nilai_akhir FLOAT NOT NULL, -- Rata-rata dari semua penilai
+    RANK INT,
+    tgl_perhitungan DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_karyawan) REFERENCES karyawan(id_karyawan) ON DELETE CASCADE
+);
+
+-- A. Isi Tabel Bobot GAP (Sesuai Paper Tabel 1)
+INSERT INTO bobot_gap (selisih, bobot_nilai, keterangan) VALUES
+(0, 6.0, 'Tidak ada GAP (Sesuai)'),
+(1, 5.5, 'Kelebihan 1 tingkat'),
+(-1, 5.0, 'Kurang 1 tingkat'),
+(2, 4.5, 'Kelebihan 2 tingkat'),
+(-2, 4.0, 'Kurang 2 tingkat'),
+(3, 3.5, 'Kelebihan 3 tingkat'),
+(-3, 3.0, 'Kurang 3 tingkat'),
+(4, 2.5, 'Kelebihan 4 tingkat'),
+(-4, 2.0, 'Kurang 4 tingkat'),
+(5, 1.5, 'Kelebihan 5 tingkat'),
+(-5, 1.0, 'Kurang 5 tingkat');
+
+-- B. Isi Tabel Kriteria (K1 & K2)
+INSERT INTO kriteria (kode_kriteria, nama_kriteria) VALUES
+('K1', 'Sikap Kerja'),
+('K2', 'Kapasitas Intelektual');
+
+-- C. Isi Tabel Sub Kriteria (Sesuai Paper Tabel 2
+-- Format: id_kriteria (1=Sikap, 2=Intelektual), Kode, Nama, Standar, Tipe
+INSERT INTO sub_kriteria (id_kriteria, kode_sub, nama_sub, nilai_standar, tipe_factor) VALUES
+-- Aspek Sikap Kerja (K1)
+(1, 'SK11', 'Penampilan', 5, 'CF'),
+(1, 'SK12', 'Disiplin', 4, 'CF'),
+(1, 'SK13', 'Kemampuan Terima Pendapat', 4, 'SF'),
+(1, 'SK14', 'Motivasi', 3, 'SF'),
+(1, 'SK15', 'Kepercayaan Diri', 4, 'CF'),
+(1, 'SK16', 'Sopan Santun', 4, 'CF'),
+(1, 'SK17', 'Tanggung Jawab', 4, 'CF'),
+(1, 'SK18', 'Kejujuran', 5, 'CF'),
+
+-- Aspek Kapasitas Intelektual (K2)
+(2, 'SK21', 'Wawasan Pengetahuan', 4, 'CF'),
+(2, 'SK22', 'Komunikasi', 3, 'CF'),
+(2, 'SK23', 'Kecepatan Berpikir', 4, 'SF'),
+(2, 'SK24', 'Loyalitas', 4, 'SF');
+
+-- D. Contoh Akun User (Password default: 12345)
+INSERT INTO users (username, PASSWORD, nama_lengkap, ROLE) VALUES
+('admin', '12345', 'Administrator', 'Admin'),
+('gm', '12345', 'Budi Santoso', 'General Manager'),
+('hrd1', '12345', 'Siti Aminah', 'HRD 1'),
+('hrd2', '12345', 'Ahmad Rizki', 'HRD 2'),
+('pimpinan', '12345', 'Direktur Utama', 'Pimpinan');
+
+INSERT INTO karyawan (nik, nama_karyawan, jabatan_sekarang, tanggal_masuk) VALUES 
+('K001', 'Ahmad Dani', 'Staff IT', '2020-01-10'),
+('K002', 'Budi Doremi', 'Marketing', '2021-05-20'),
+('K003', 'Citra Kirana', 'Admin Gudang', '2019-11-05');

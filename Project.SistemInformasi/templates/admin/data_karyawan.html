@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">Input Kandidat Baru</div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-2">
+                        <label>NIK (Nomor Induk)</label>
+                        <input type="text" name="nik" class="form-control" required placeholder="Cth: K001">
+                    </div>
+                    <div class="mb-2">
+                        <label>Nama Karyawan</label>
+                        <input type="text" name="nama" class="form-control" required placeholder="Nama Lengkap">
+                    </div>
+                    <div class="mb-2">
+                        <label>Jabatan Sekarang</label>
+                        <input type="text" name="jabatan" class="form-control" required placeholder="Cth: Staff IT">
+                    </div>
+                    <div class="mb-3">
+                        <label>Tanggal Masuk</label>
+                        <input type="date" name="tgl_masuk" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Simpan Data</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Daftar Kandidat Promosi</div>
+            <div class="card-body">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>NIK</th>
+                            <th>Nama</th>
+                            <th>Jabatan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for k in karyawan %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ k.nik }}</td>
+                            <td>{{ k.nama_karyawan }}</td>
+                            <td>{{ k.jabatan_sekarang }}</td>
+                            <td>
+                                <a href="{{ url_for('admin.hapus_karyawan', id_karyawan=k.id_karyawan) }}" 
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Hapus data ini?')">Hapus</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">Belum ada data kandidat.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

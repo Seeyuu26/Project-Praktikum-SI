@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('laporan.hasil_ranking') }}" class="btn btn-secondary btn-sm">&larr; Kembali ke Ranking</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body bg-light">
+        <h4 class="mb-0">Detail Perhitungan: <b>{{ karyawan.nama_karyawan }}</b></h4>
+        <small class="text-muted">NIK: {{ karyawan.nik }} | Jabatan: {{ karyawan.jabatan_sekarang }}</small>
+    </div>
+</div>
+
+{% for role, data in detail.items() %}
+<div class="card mb-4 border-primary">
+    <div class="card-header bg-primary text-white">
+        Penilai: <b>{{ role }}</b> ({{ data.nama_penilai }})
+    </div>
+    <div class="card-body">
+        
+        <h6 class="text-primary fw-bold">A. Aspek Sikap Kerja</h6>
+        <table class="table table-sm table-bordered text-center mb-3">
+            <thead class="table-light">
+                <tr>
+                    <th>Kode</th>
+                    <th class="text-start">Sub Kriteria</th>
+                    <th>Target</th>
+                    <th>Input</th>
+                    <th>GAP</th>
+                    <th>Bobot</th>
+                    <th>Tipe</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in data.sikap %}
+                <tr>
+                    <td>{{ item.kode }}</td>
+                    <td class="text-start">{{ item.nama }}</td>
+                    <td>{{ item.target }}</td>
+                    <td>{{ item.input }}</td>
+                    <td class="{{ 'text-danger' if item.gap < 0 else 'text-success' }} fw-bold">{{ item.gap }}</td>
+                    <td>{{ item.bobot }}</td>
+                    <td>
+                        <span class="badge {{ 'bg-warning text-dark' if item.tipe == 'CF' else 'bg-secondary' }}">
+                            {{ item.tipe }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h6 class="text-primary fw-bold">B. Aspek Kapasitas Intelektual</h6>
+        <table class="table table-sm table-bordered text-center mb-3">
+            <thead class="table-light">
+                <tr>
+                    <th>Kode</th>
+                    <th class="text-start">Sub Kriteria</th>
+                    <th>Target</th>
+                    <th>Input</th>
+                    <th>GAP</th>
+                    <th>Bobot</th>
+                    <th>Tipe</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in data.intelektual %}
+                <tr>
+                    <td>{{ item.kode }}</td>
+                    <td class="text-start">{{ item.nama }}</td>
+                    <td>{{ item.target }}</td>
+                    <td>{{ item.input }}</td>
+                    <td class="{{ 'text-danger' if item.gap < 0 else 'text-success' }} fw-bold">{{ item.gap }}</td>
+                    <td>{{ item.bobot }}</td>
+                    <td>
+                        <span class="badge {{ 'bg-warning text-dark' if item.tipe == 'CF' else 'bg-secondary' }}">
+                            {{ item.tipe }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="alert alert-info py-2">
+            <strong>Rekapitulasi Nilai {{ role }}:</strong>
+            <ul class="mb-0 small">
+                <li>
+                    <b>Sikap Kerja:</b> 
+                    Rata2 CF = {{ rekap[role].nci_sikap }} | 
+                    Rata2 SF = {{ rekap[role].nsi_sikap }} | 
+                    Total (60% CF + 40% SF) = <b>{{ rekap[role].total_sikap }}</b>
+                </li>
+                <li>
+                    <b>Intelektual:</b> 
+                    Rata2 CF = {{ rekap[role].nci_otak }} | 
+                    Rata2 SF = {{ rekap[role].nsi_otak }} | 
+                    Total (60% CF + 40% SF) = <b>{{ rekap[role].total_otak }}</b>
+                </li>
+                <li class="mt-1">
+                    <b>NILAI AKHIR INDIVIDU:</b> ({{ rekap[role].total_sikap }} + {{ rekap[role].total_otak }}) / 2 = 
+                    <span class="badge bg-success fs-6">{{ rekap[role].nilai_akhir }}</span>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">Belum ada data penilaian untuk karyawan ini.</div>
+{% endfor %}
+
+{% endblock %}

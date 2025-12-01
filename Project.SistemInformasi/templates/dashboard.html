@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-body bg-light">
+                <h1 class="display-5 text-primary">Halo, {{ session['nama'] }}!</h1>
+                <p class="lead">Anda login sebagai <strong>{{ session['role'] }}</strong>.</p>
+                <hr class="my-4">
+                <p>Selamat datang di Sistem Pendukung Keputusan (GDSS) Promosi Jabatan.</p>
+                
+                {% if session['role'] in ['General Manager', 'HRD 1', 'HRD 2'] %}
+                    <p>Tugas Anda adalah memberikan penilaian terhadap kandidat karyawan.</p>
+                    <a class="btn btn-primary btn-lg" href="{{ url_for('penilaian.list_kandidat') }}" role="button">
+                        <i class="fas fa-edit"></i> Mulai Input Nilai
+                    </a>
+                {% elif session['role'] == 'Pimpinan' %}
+                    <p>Silakan lihat laporan hasil perhitungan sistem.</p>
+                    <a class="btn btn-success btn-lg" href="{{ url_for('laporan.hasil_ranking') }}" role="button">
+                        <i class="fas fa-chart-line"></i> Lihat Laporan Ranking
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

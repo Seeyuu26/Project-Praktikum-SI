@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-success text-white">
+        Input Penilaian Karyawan
+    </div>
+    <div class="card-body">
+        <p>Silakan pilih karyawan yang ingin Anda nilai:</p>
+        <table class="table table-hover align-middle">
+            <thead class="table-light text-center">
+                <tr>
+                    <th>No</th>
+                    <th>NIK</th>
+                    <th>Nama Karyawan</th>
+                    <th>Jabatan</th>
+                    <th>Status</th> <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for k in karyawan %}
+                <tr>
+                    <td class="text-center">{{ loop.index }}</td>
+                    <td class="text-center">{{ k.nik }}</td>
+                    <td>{{ k.nama_karyawan }}</td>
+                    <td>{{ k.jabatan_sekarang }}</td>
+                    
+                    <td class="text-center">
+                        {% if k.sudah_dinilai %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle"></i> Selesai
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">Belum Dinilai</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="text-center">
+                        {% if k.sudah_dinilai %}
+                            <a href="{{ url_for('penilaian.input_nilai', id_karyawan=k.id_karyawan) }}" 
+                               class="btn btn-warning btn-sm text-dark">
+                               <i class="fas fa-edit"></i> Edit Nilai
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('penilaian.input_nilai', id_karyawan=k.id_karyawan) }}" 
+                               class="btn btn-primary btn-sm">
+                               <i class="fas fa-plus"></i> Input Nilai
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">Belum ada data karyawan.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
